@@ -1,0 +1,12 @@
+# Changelog
+
+## 1.0.0 — 2026-12-05
+- Initial release: Forge Engine (P1–P5) + Ember Arena reference game (P6), hardening (P7), docs (P8).
+- Core: fixed 60 Hz loop, sfc32 PRNG, generational ECS with typed-array SoA stores, EventBus, Pool, Logger.
+- Renderer: WebGL2 sprite batcher + Canvas2D fallback, Camera, chunked Tilemap, pooled Particles, letterbox scaler, context-loss recovery.
+- Input/Audio/Assets: action maps + persisted rebinding, virtual stick/buttons, gamepad deadzones, WebAudio synth SFX + looping music, manifest loader with retry, MaxRects atlas packer.
+- Physics: spatial-hash broadphase (bitset-deduped candidate pairs), swept AABB, layers/masks, triggers, raycast/overlap.
+- Scenes/UI/Save/Debug: scene stack, immediate-mode UI, versioned saves (v1→v3 migrations, checksum, IndexedDB + localStorage fallback), F3 debug overlay, replay recorder with state-hash verification.
+- Game: Ember Arena — 5 enemy types, boss every 5th wave, dash, auto-aim, nova special, 6 upgrades, shards, kill-chain multiplier, top-10 high scores.
+- Hardening: production build (14 KB gzip), service worker offline, CSP headers, CI (typecheck, tests, build, size check), soak + benchmark scripts.
+- Benchmark (this VM): physics 5,000 bodies median 1.7 ms/step in the standard 4000×4000 scenario; dense 2000×2000 stress case ~3.5 ms/step on the throttled CI VM (see scripts/benchmark.ts).
