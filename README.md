@@ -13,14 +13,16 @@
   <img src="https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white" alt="Vite 5">
   <img src="https://img.shields.io/badge/Vitest-2-6E9F18?logo=vitest&logoColor=white" alt="Vitest 2">
   <img src="https://img.shields.io/badge/runtime%20dependencies-0-brightgreen" alt="Zero runtime dependencies">
-  <img src="https://img.shields.io/badge/bundle-15.7%20KB%20gzip-blue" alt="15.7 KB gzip bundle">
+  <img src="https://img.shields.io/badge/bundle-18.0%20KB%20gzip-blue" alt="18.0 KB gzip bundle">
   <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license">
 </p>
 
 <p align="center">
   <a href="#quickstart">Quickstart</a> ·
   <a href="#ember-arena">Ember Arena</a> ·
+  <a href="#shard-catcher--mini-game">Mini game</a> ·
   <a href="#features">Features</a> ·
+  <a href="#deploy-to-vercel">Deploy to Vercel</a> ·
   <a href="ARCHITECTURE.md">Architecture</a> ·
   <a href="API.md">API</a> ·
   <a href="GAME-GUIDE.md">Make a game</a> ·
@@ -60,6 +62,30 @@ README.
 | **Progression** | Wave number, score multiplier from kill chains, local top-10 high-score table |
 | **Target** | 1280×720 virtual resolution, desktop and mobile |
 
+## Shard Catcher — mini game
+
+A second, smaller game built on the same engine — proof that the engine is
+reusable, not tied to Ember Arena. See [`MINI-GAME.md`](MINI-GAME.md).
+
+Move the basket, catch gold shards, dodge red cinders. **60 seconds, 3 lives.**
+A shard scores **+10 × combo** (consecutive catches raise the multiplier);
+a cinder costs a life and resets the combo; a missed shard also resets it.
+Fall speed and spawn rate ramp up as the timer runs down.
+
+| | |
+|---|---|
+| **Play** | `npm run dev`, then open `http://localhost:5173/?mini=1` — or click **▶ MINI GAME — Shard Catcher** on the Ember Arena title screen |
+| **Move** | ← → / A D · touch drag or virtual stick · gamepad left stick |
+| **Start** | Enter, or the on-screen button |
+| **Back** | "Back to Ember Arena" on the title / game-over screens |
+| **High score** | Top 5, stored locally (`forge-mini-highscore`) — separate from Ember Arena's top-10 table |
+
+The whole mini game is 154 lines: a 68-line deterministic sim
+(`src/mini/catcher.ts`, seeded `sfc32`, state hash) plus an 86-line runner
+(`src/mini/mini.ts`) that reuses the engine's renderer, input, audio, and
+particles. It is the template for making your own game — see
+[`MINI-GAME.md`](MINI-GAME.md).
+
 ## Quickstart
 
 **Requirements:** Node.js 18+ and npm. No other tools, accounts, or API keys.
@@ -71,7 +97,8 @@ npm install
 npm run dev        # open http://localhost:5173 — play Ember Arena
 ```
 
-Open `http://localhost:5173/?demo=1` for the 10,000-sprite renderer demo.
+Open `http://localhost:5173/?demo=1` for the 10,000-sprite renderer demo, or
+`http://localhost:5173/?mini=1` for the Shard Catcher mini game.
 
 ### Controls
 
@@ -108,7 +135,7 @@ Controls are remappable in Settings, and bindings persist between sessions.
 | Command | What it does |
 |---|---|
 | `npm run dev` | Start the Vite dev server |
-| `npm test` | Run the Vitest suite (50 tests) |
+| `npm test` | Run the Vitest suite (58 tests) |
 | `npm run build` | Typecheck (`tsc --noEmit`) + production build |
 | `npm run preview` | Serve the production build |
 | `npm run bench` | Physics benchmark — 5,000 bodies per step |
@@ -133,11 +160,14 @@ src/
   save/     versioned saves, migrations, checksum, IndexedDB fallback
   debug/    F3 overlay, hitboxes, time scale, frame step
   game/     Ember Arena — deterministic sim, scenes, 10k-sprite demo
+  mini/     Shard Catcher mini game — deterministic sim + runner (154 lines)
 scripts/    packer, manifest generator, benchmark, soak, size check
-tests/      50 Vitest tests across core, ECS, render, input/assets,
-            physics, save, and the game
+tests/      58 Vitest tests across core, ECS, render, input/assets,
+            physics, save, the game, and the mini game
 public/     service worker, hosting headers, atlas, manifest
 .github/    CI — typecheck, tests, build, size budget
+vercel.json Vercel config — Vite build, output dist, SPA fallback
+MINI-GAME.md  Shard Catcher guide — play it, and make your own mini game
 ```
 
 ## Verified performance
@@ -148,16 +178,33 @@ verification notes):
 | Check | Result |
 |---|---|
 | Typecheck | `tsc --noEmit` clean, strict mode |
-| Tests | 50/50 green, including replay determinism, spatial hash vs brute force on 2,000 bodies, migration chain, corruption fallback |
-| Bundle | 15.7 KB gzip (budget: 150 KB) |
+| Tests | 58/58 green, including replay determinism, spatial hash vs brute force on 2,000 bodies, migration chain, corruption fallback, and 8 Shard Catcher tests |
+| Bundle | 18.0 KB gzip (budget: 150 KB) |
 | Physics | 5,000 bodies, median **1.74 ms/step** |
 | Memory | 10-minute soak, heap **+1.35%** (budget: 5%) |
 
 Still to confirm on a real phone: 60 fps with 10,000 sprites, physical gamepad
 and touch play-throughs, and offline-after-first-visit in a real browser.
 
+## Deploy to Vercel
+
+The repo is Vercel-ready — no code changes or environment variables needed.
+`vercel.json` at the root sets the Vite build, `dist` output, and an SPA
+fallback rewrite to `/index.html` so `?mini=1` and `?demo=1` deep links work,
+plus the same security and cache headers as `public/_headers`.
+
+1. Open [vercel.com/new](https://vercel.com/new) and **Import** the GitHub
+   repository `shiboshreeroydev/forge-x`.
+2. **Framework Preset:** Vite (auto-detected).
+3. **Build Command:** `npm run build`
+4. **Output Directory:** `dist`
+5. **Environment Variables:** none needed.
+6. Click **Deploy**. Vercel builds and hosts the game; every push to `main`
+   redeploys automatically.
+
 ## Documentation
 
+- [`MINI-GAME.md`](MINI-GAME.md) — Shard Catcher: how to play, how it uses the engine, and how to make your own mini game.
 - [`ARCHITECTURE.md`](ARCHITECTURE.md) — loop, ECS, stage order, data flow, verification notes.
 - [`API.md`](API.md) — every public module, with examples.
 - [`GAME-GUIDE.md`](GAME-GUIDE.md) — build a new game from the engine in under 100 lines.

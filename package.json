@@ -1,6 +1,6 @@
 {
   "name": "forge-x",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Forge Engine \u2014 dependency-free 2D browser game engine + Ember Arena reference game (FORGE-X)",
   "type": "module",
   "license": "MIT",

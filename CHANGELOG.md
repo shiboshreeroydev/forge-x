@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 — 2026-12-05
+- New mini game: **Shard Catcher** (`src/mini/`, `?mini=1`) — 60-second basket catcher, shards +10 × combo, cinders cost a life, 3 lives, difficulty ramp, deterministic sim with state hash, top-5 local high scores. 154 lines of game code (68-line sim + 86-line runner) reusing the engine's renderer, input, audio, and particles. 8 new tests (58 total).
+- Ember Arena title screen now has a "▶ MINI GAME — Shard Catcher" button; the mini game has "Back to Ember Arena" on its title / game-over screens. `?demo=1` still works.
+- Vercel-ready: added `vercel.json` (Vite build, output `dist`, SPA fallback to `/index.html` so `?mini=1` / `?demo=1` deep links work, security + cache headers) and a Deploy to Vercel section in the README.
+- Docs: added `MINI-GAME.md` (how to play, engine modules used, how to make your own mini game).
+
 ## 1.0.1 — 2026-12-05
 - Professional README: logo at the top, badges, quickstart, controls, features, scripts, project structure, and verified performance. The full prompt framework was moved out of the README into `FORGE-X.md`.
 - Added `logo.png` (512×512, anvil with ember flame, neon orange/teal on dark) — shown centered at the top of the README.
