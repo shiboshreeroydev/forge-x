@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 — 2026-12-05
+- Professional README: logo at the top, badges, quickstart, controls, features, scripts, project structure, and verified performance. The full prompt framework was moved out of the README into `FORGE-X.md`.
+- Added `logo.png` (512×512, anvil with ember flame, neon orange/teal on dark) — shown centered at the top of the README.
+
 ## 1.0.0 — 2026-12-05
 - Initial release: Forge Engine (P1–P5) + Ember Arena reference game (P6), hardening (P7), docs (P8).
 - Core: fixed 60 Hz loop, sfc32 PRNG, generational ECS with typed-array SoA stores, EventBus, Pool, Logger.
