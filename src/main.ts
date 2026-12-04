@@ -13,6 +13,8 @@ import { BootScene, TitleScene, GameplayScene, PauseScene, GameOverScene, Settin
 import type { GameContext } from './game/scenes.js';
 import { UPGRADES } from './game/ember.js';
 import { SpriteDemo } from './game/demo.js';
+import { MiniGame, loadMiniHighScores } from './mini/mini.js';
+import type { MiniScreen } from './mini/mini.js';
 import { logger } from './core/logger.js';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
@@ -25,7 +27,7 @@ app.insertAdjacentHTML('beforeend', `
 <div id="screen" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(3,6,15,.82);color:#eaf6ff;font-family:system-ui,sans-serif"></div>
 <div id="touch" style="position:absolute;inset:auto 0 0 0;display:none;justify-content:space-between;padding:12px;pointer-events:none">
   <div id="stick" style="width:110px;height:110px;border:2px solid #00e5ff66;border-radius:50%;pointer-events:auto;touch-action:none"></div>
-  <div style="display:flex;gap:10px;pointer-events:auto">
+  <div style="display:flex;gap:10px;pointer-events:auto" id="touchButtons">
     <button id="btnDash" style="width:72px;height:72px;border-radius:50%;background:#00e5ff33;border:2px solid #00e5ff;color:#fff;font-weight:700">DASH</button>
     <button id="btnSpecial" style="width:72px;height:72px;border-radius:50%;background:#ffd60a33;border:2px solid #ffd60a;color:#fff;font-weight:700">NOVA</button>
   </div>
@@ -45,6 +47,25 @@ let save: SaveData = freshSave();
 function esc(s: string): string { return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string)); }
 
 let gameplay: GameplayScene | null = null;
+let miniGame: MiniGame | null = null;
+
+function showMiniScreen(name: MiniScreen, data?: unknown): void {
+  const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+  touchEl.style.display = name === 'game' && isTouch ? 'flex' : 'none';
+  const tb = document.getElementById('touchButtons') as HTMLElement | null;
+  if (tb) tb.style.display = 'none'; // mini game uses the stick only — no DASH/NOVA
+  if (name === 'game') { screenEl.style.display = 'none'; return; }
+  screenEl.style.display = 'flex';
+  if (name === 'title') {
+    const d = data as { highScores?: { score: number }[] } | undefined;
+    const hs = (d?.highScores ?? loadMiniHighScores()).slice(0, 5).map((h, i) => `<div>${i + 1}. ${h.score} pts</div>`).join('') || '<div>No scores yet — be the first.</div>';
+    screenEl.innerHTML = `<div style="text-align:center;max-width:560px"><h1 style="color:#ffd60a;font-size:44px;margin:0">SHARD CATCHER</h1><p>Catch the gold shards. Dodge the red cinders. 60 seconds, 3 lives.</p><p>← → / A D to move · touch drag or stick · gamepad left stick · Enter to start</p><p>Shard = +10 × combo · Cinder = lose a life · Missed shard resets combo</p><button data-act="mini-start" style="padding:12px 28px;font-size:18px;background:#ffd60a;border:0;border-radius:8px;cursor:pointer">▶ START CATCHING</button> <button data-act="mini-back" style="padding:12px 20px;font-size:16px;background:#223;border:1px solid #ffd60a55;color:#fff;border-radius:8px;cursor:pointer">Back to Ember Arena</button><h3>Best catches</h3>${hs}</div>`;
+  } else if (name === 'gameover') {
+    const d = data as { score: number; caught: number; maxCombo: number; reason: string | null; highScores: { score: number }[] } | undefined;
+    const hs = (d?.highScores ?? []).slice(0, 5).map((h, i) => `<div>${i + 1}. ${h.score} pts</div>`).join('') || '';
+    screenEl.innerHTML = `<div style="text-align:center"><h1 style="color:#ffd60a">TIME UP — GAME OVER</h1><p>Score ${d?.score ?? 0} · Caught ${d?.caught ?? 0} shards · Best combo x${d?.maxCombo ?? 0} · ${d?.reason === 'lives' ? 'Out of lives' : 'Timer finished'}</p>${hs ? `<h3>Best catches</h3>${hs}` : ''}<p><button data-act="mini-restart" style="padding:12px 28px;font-size:18px;background:#ffd60a;border:0;border-radius:8px;cursor:pointer">Play again</button> <button data-act="mini-back" style="padding:12px 20px;background:#223;color:#fff;border:1px solid #fff3;border-radius:8px;cursor:pointer">Back to Ember Arena</button></p></div>`;
+  }
+}
 
 function showScreen(name: string, data?: unknown): void {
   const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
@@ -54,7 +75,7 @@ function showScreen(name: string, data?: unknown): void {
   if (name === 'boot') screenEl.innerHTML = `<div style="text-align:center"><h1 style="color:#00e5ff">EMBER ARENA</h1><p>Forge Engine loading…</p></div>`;
   else if (name === 'title') {
     const hs = save.highScores.slice(0, 5).map((h, i) => `<div>${i + 1}. ${esc(h.name)} — ${h.score} (wave ${h.wave})</div>`).join('') || '<div>No scores yet — be the first.</div>';
-    screenEl.innerHTML = `<div style="text-align:center;max-width:560px"><h1 style="color:#00e5ff;font-size:44px;margin:0">EMBER ARENA</h1><p>Survive the waves. Collect ember shards. Spend them on upgrades.</p><p>WASD / arrows to move · Space dash · E nova · F3 debug · touch stick on mobile</p><button data-act="start" style="padding:12px 28px;font-size:18px;background:#00e5ff;border:0;border-radius:8px;cursor:pointer">▶ START GAME</button> <button data-act="settings" style="padding:12px 20px;font-size:16px;background:#223;border:1px solid #00e5ff55;color:#fff;border-radius:8px;cursor:pointer">Settings</button><h3>High scores</h3>${hs}</div>`;
+    screenEl.innerHTML = `<div style="text-align:center;max-width:560px"><h1 style="color:#00e5ff;font-size:44px;margin:0">EMBER ARENA</h1><p>Survive the waves. Collect ember shards. Spend them on upgrades.</p><p>WASD / arrows to move · Space dash · E nova · F3 debug · touch stick on mobile</p><button data-act="start" style="padding:12px 28px;font-size:18px;background:#00e5ff;border:0;border-radius:8px;cursor:pointer">▶ START GAME</button> <button data-act="settings" style="padding:12px 20px;font-size:16px;background:#223;border:1px solid #00e5ff55;color:#fff;border-radius:8px;cursor:pointer">Settings</button> <button data-act="mini" style="padding:12px 20px;font-size:16px;background:#ffd60a;border:0;border-radius:8px;cursor:pointer">▶ MINI GAME — Shard Catcher</button><h3>High scores</h3>${hs}</div>`;
   } else if (name === 'pause') {
     screenEl.innerHTML = `<div style="text-align:center"><h1>PAUSED</h1><button data-act="resume" style="padding:12px 28px;font-size:18px;background:#00e5ff;border:0;border-radius:8px;cursor:pointer">Resume</button> <button data-act="quit" style="padding:12px 20px;background:#223;color:#fff;border:1px solid #fff3;border-radius:8px;cursor:pointer">Quit to title</button></div>`;
   } else if (name === 'gameover') {
@@ -83,6 +104,9 @@ screenEl.addEventListener('click', (e) => {
   audio.unlock();
   const act = t.dataset.act;
   if (act === 'start' || act === 'restart') { scenes.replace('gameplay', { seed: (Date.now() % 100000) | 0 }); }
+  else if (act === 'mini') { location.assign('?mini=1'); }
+  else if (act === 'mini-start' || act === 'mini-restart') { audio.unlock(); miniGame?.start((Date.now() % 100000) | 0); }
+  else if (act === 'mini-back') { location.assign(location.pathname); }
   else if (act === 'settings') scenes.push('settings');
   else if (act === 'resume') { scenes.pop(); showScreen('game'); }
   else if (act === 'quit') scenes.replace('title');
@@ -126,6 +150,20 @@ async function boot(): Promise<void> {
     setHud: (t) => { hudEl.textContent = t; },
   };
   gameplay = new GameplayScene(ctx);
+  // --- Shard Catcher mini game (?mini=1): its own loop, Ember Arena untouched ---
+  if (new URLSearchParams(location.search).has('mini')) {
+    miniGame = new MiniGame({ renderer, input, audio, showScreen: showMiniScreen, setHud: (t) => { hudEl.textContent = t; } });
+    miniGame.showTitle();
+    let mSimMs = 0, mRenderMs = 0;
+    const miniLoop = new FixedLoop({
+      update: (dt) => { const t0 = performance.now(); miniGame?.update(dt * debug.timeScale); mSimMs = performance.now() - t0; input.endFrame(dt); },
+      render: () => { const t0 = performance.now(); miniGame?.render(); mRenderMs = performance.now() - t0; debug.frame(1 / 60, mSimMs + mRenderMs, mSimMs, mRenderMs, miniGame?.sim.items.length ?? 0, renderer.getStats().drawCalls); if (debug.visible) debugEl.textContent = debug.lines().join('\n'); else debugEl.textContent = ''; },
+    });
+    miniLoop.start();
+    if ('serviceWorker' in navigator) { try { await navigator.serviceWorker.register('/sw.js'); } catch { /* offline support optional */ } }
+    logger.info('Shard Catcher booted, renderer:', renderer.kind);
+    return;
+  }
   scenes.register(new BootScene(ctx)); scenes.register(new TitleScene(ctx));
   scenes.register(gameplay); scenes.register(new PauseScene(ctx));
   scenes.register(new GameOverScene(ctx)); scenes.register(new SettingsScene(ctx));
