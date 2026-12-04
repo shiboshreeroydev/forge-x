@@ -18,6 +18,12 @@
 </p>
 
 <p align="center">
+  <a href="https://forge-x-g3g0.netlify.app/"><strong>▶ Play live — Ember Arena</strong></a> ·
+  <a href="https://forge-x-g3g0.netlify.app/?mini=1">Shard Catcher mini game</a> ·
+  <a href="https://forge-x-g3g0.netlify.app/?demo=1">10,000-sprite demo</a>
+</p>
+
+<p align="center">
   <a href="#quickstart">Quickstart</a> ·
   <a href="#ember-arena">Ember Arena</a> ·
   <a href="#shard-catcher--mini-game">Mini game</a> ·
@@ -85,6 +91,15 @@ The whole mini game is 154 lines: a 68-line deterministic sim
 (`src/mini/mini.ts`) that reuses the engine's renderer, input, audio, and
 particles. It is the template for making your own game — see
 [`MINI-GAME.md`](MINI-GAME.md).
+
+## Play live
+
+No install needed — the game is hosted on Netlify and auto-deploys from
+`main` on every push:
+
+- **Ember Arena:** https://forge-x-g3g0.netlify.app/
+- **Shard Catcher mini game:** https://forge-x-g3g0.netlify.app/?mini=1
+- **10,000-sprite demo:** https://forge-x-g3g0.netlify.app/?demo=1
 
 ## Quickstart
 
