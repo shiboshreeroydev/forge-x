@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "assets": {
+    "_headers": {
+      "url": "/_headers",
+      "type": "text",
+      "hash": "eb71f06f3ebe"
+    },
+    "atlas": {
+      "url": "/atlas.json",
+      "type": "json",
+      "hash": "0ff7818b4c4b"
+    },
+    "sw": {
+      "url": "/sw.js",
+      "type": "text",
+      "hash": "35df7c5d6453"
+    }
+  }
+}
